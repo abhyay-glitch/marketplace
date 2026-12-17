@@ -3,9 +3,9 @@ compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "public"
 
-# If the Cloudflare dashboard says bindings are "managed by wrangler.toml", uncomment these:
-# [[r2_buckets]]
-# binding = "BUCKET"
-# bucket_name = "plaza-images"
-# [ai]
-# binding = "AI"
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "plaza-images"
+
+[ai]
+binding = "AI"
