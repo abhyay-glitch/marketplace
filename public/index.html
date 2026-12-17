@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaza – buy and sell local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <a class="logo" href="/">Plaza</a>
+  <input id="q" type="search" placeholder="Search listings" aria-label="Search listings">
+  <nav>
+    <button id="sellBtn" class="ghost">Sell something</button>
+    <button id="authBtn" class="ghost">Sign in</button>
+    <button id="cartBtn" class="cart">Cart (<span id="cartCount">0</span>)</button>
+  </nav>
+</header>
+<section class="hero">
+  <h1>Made nearby. Bought directly.</h1>
+  <p>Browse listings from local sellers, or post your own in a minute.</p>
+  <div id="cats" class="cats" role="group" aria-label="Categories"></div>
+</section>
+<main><div id="grid" class="grid"></div><p id="empty" hidden>No listings match. Try another search or category.</p></main>
+
+<dialog id="cartDlg"><h2>Your cart</h2><div id="cartItems"></div>
+  <p class="total">Total <strong id="cartTotal">₱0</strong></p>
+  <div class="row"><button class="ghost dark" data-close>Keep shopping</button><button id="checkout" class="cta">Place order</button></div></dialog>
+
+<dialog id="sellDlg"><h2>New listing</h2>
+  <label>Title<input id="sTitle" maxlength="80"></label>
+  <label>Price (₱)<input id="sPrice" type="number" min="1"></label>
+  <label>Category<select id="sCat"></select></label>
+  <label>Description<textarea id="sDesc" rows="3" maxlength="400"></textarea></label>
+  <label>Photo<input id="sImg" type="file" accept="image/*"></label>
+  <div class="row"><button class="ghost dark" data-close>Cancel</button><button id="sSave" class="cta">Publish listing</button></div></dialog>
+<div id="toast" role="status"></div>
+<div id="clerk-user" hidden></div>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>

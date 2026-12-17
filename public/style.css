@@ -1,0 +1,43 @@
+:root{--burgundy:#5E1A2E;--deep:#45121f;--blush:#F1C5C9;--paper:#FDF3F4;--white:#fff;--lime:#C8E61C;--ink:#2a0d15;font-family:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--burgundy);outline-offset:2px}
+.top{display:flex;gap:1rem;align-items:center;padding:1rem clamp(1rem,4vw,3rem);position:sticky;top:0;background:var(--blush);z-index:5;border-bottom:2px solid var(--burgundy);flex-wrap:wrap}
+.logo{font:italic 2rem "Instrument Serif",serif;color:var(--burgundy);text-decoration:none}
+#q{flex:1;min-width:160px;padding:.65rem 1rem;border-radius:999px;border:1px solid var(--burgundy);background:var(--white);color:var(--ink)}
+#q::placeholder{color:#5E1A2Eaa}
+nav{display:flex;gap:.5rem;align-items:center}
+.ghost{background:none;border:1px solid var(--burgundy);color:var(--burgundy);border-radius:999px;padding:.55rem 1rem;cursor:pointer;font-weight:500}
+.ghost:hover{background:var(--burgundy);color:var(--blush)}
+.cart,.cta{background:var(--lime);color:var(--ink);border:2px solid var(--burgundy);border-radius:999px;padding:.5rem 1.2rem;font-weight:700;cursor:pointer}
+.cart:hover,.cta:hover{background:var(--burgundy);color:var(--lime)}
+.hero{padding:clamp(2rem,7vw,5rem) clamp(1rem,4vw,3rem) 1.5rem;background:var(--paper)}
+.hero h1{font:400 clamp(2.6rem,8vw,6rem)/.95 "Instrument Serif",serif;margin:0 0 1rem;max-width:12em;color:var(--burgundy)}
+.hero h1::after{content:"";display:block;width:5rem;height:.6rem;background:var(--lime);border:2px solid var(--burgundy);margin-top:1rem;border-radius:9px}
+.hero p{max-width:34em;font-size:1.1rem;margin:0 0 1.5rem;color:var(--deep)}
+.cats{display:flex;gap:.5rem;flex-wrap:wrap}
+.cats button{border:1px solid var(--burgundy);background:var(--white);color:var(--burgundy);padding:.4rem .9rem;border-radius:999px;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--burgundy);color:var(--lime);font-weight:700}
+main{padding:1rem clamp(1rem,4vw,3rem) 4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.25rem}
+.card{background:var(--white);color:var(--ink);border:1px solid #5E1A2E33;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:4/3;background:var(--blush) center/cover;display:grid;place-items:center;font:italic 2.2rem "Instrument Serif",serif;color:var(--burgundy)}
+.card .body{padding:1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.card h3{margin:0;font-size:1.05rem;color:var(--burgundy)}.card p{margin:0;font-size:.9rem;color:#4a2530;flex:1}
+.price{font:1.6rem "Instrument Serif",serif;color:var(--burgundy)}
+.card button{margin-top:.5rem;background:var(--burgundy);color:var(--white);border:0;border-radius:999px;padding:.55rem;cursor:pointer;font-weight:700}
+.card button:hover{background:var(--lime);color:var(--ink)}
+dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(30rem,92vw);padding:1.5rem}
+dialog::backdrop{background:#5E1A2E88}
+dialog h2{font:400 2rem "Instrument Serif",serif;margin:0 0 1rem;color:var(--burgundy)}
+label{display:block;margin-bottom:.8rem;font-weight:500}
+label input,label select,label textarea{display:block;width:100%;margin-top:.25rem;padding:.55rem;border:1px solid #5E1A2E88;border-radius:8px;background:#fff}
+.row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+.ghost.dark{border-color:var(--burgundy);color:var(--burgundy)}
+.line{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid #5E1A2E22}
+.line button{background:none;border:0;color:var(--burgundy);cursor:pointer;text-decoration:underline}
+.total{text-align:right;font-size:1.1rem}
+#toast{position:fixed;bottom:1.2rem;left:50%;transform:translate(-50%,200%);background:var(--lime);color:var(--ink);border:2px solid var(--burgundy);padding:.7rem 1.2rem;border-radius:999px;font-weight:700;transition:transform .25s}
+#toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
