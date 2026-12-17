@@ -8,3 +8,9 @@ export async function user(request, env) {
   try { const p = await verifyToken(t, { secretKey: env.CLERK_SECRET_KEY }); return p.sub; } catch { return null; }
 }
 export const clerkUser = (env, id) => createClerkClient({ secretKey: env.CLERK_SECRET_KEY }).users.getUser(id);
+export async function isAdmin(env, uid) {
+  const list = (env.ADMIN_EMAILS || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+  if (!uid || !list.length) return false;
+  const u = await clerkUser(env, uid);
+  return u.emailAddresses.some((e) => e.verification?.status === "verified" && list.includes(e.emailAddress.toLowerCase()));
+}
