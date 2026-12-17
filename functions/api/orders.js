@@ -1,0 +1,21 @@
+import { db, json, user, clerkUser } from "../_lib.js";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export async function onRequestPost({ request, env }) {
+  const uid = await user(request, env);
+  if (!uid) return json({ error: "Sign in first" }, 401);
+  const { items } = await request.json();
+  if (!Array.isArray(items) || !items.length) return json({ error: "Cart is empty" }, 400);
+  const sql = db(env), ids = items.map((i) => Number(i.id));
+  // Prices come from the database, never from the browser.
+  const rows = await sql`select id,title,price_cents from products where id = any(${ids})`;
+  const lines = items.map((i) => { const p = rows.find((r) => r.id === Number(i.id)); return p && { title: p.title, qty: Math.min(Math.max(+i.qty | 0, 1), 20), price_cents: p.price_cents }; }).filter(Boolean);
+  if (!lines.length) return json({ error: "Those listings are no longer available" }, 400);
+  const total = lines.reduce((s, l) => s + l.price_cents * l.qty, 0);
+  const u = await clerkUser(env, uid), email = u.emailAddresses[0]?.emailAddress;
+  await sql`insert into orders(buyer_id,email,items,total_cents) values(${uid},${email},${JSON.stringify(lines)},${total})`;
+  if (email) await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env.MAIL_FROM, to: email, subject: "Your Plaza order", html: `<h2>Thanks for your order</h2><ul>${lines.map((l) => `<li>${esc(l.title)} × ${l.qty}</li>`).join("")}</ul><p>Total: ₱${(total / 100).toLocaleString("en-PH")}</p>` }),
+  });
+  return json({ ok: true });
+}
