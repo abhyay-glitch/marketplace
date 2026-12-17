@@ -42,11 +42,16 @@
 <dialog id="adminDlg"><h2>Admin</h2><div id="adminBody"></div><div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
 <footer class="foot"><button id="rulesBtn" class="ghost dark">Privacy and listing rules</button></footer>
 <dialog id="rulesDlg"><h2>Privacy and listing rules</h2>
-<p><strong>What we collect.</strong> Sign-in is handled by Clerk. We keep your email, and your orders, only to send confirmations and process your purchase. We do not sell your data.</p>
+<p><strong>What we collect.</strong> Sign-in is handled by Supabase. We keep your email, and your orders, only to send confirmations and process your purchase. We do not sell your data.</p>
 <p><strong>Who lists items.</strong> Only the store owner adds products. Every listing and photo is also checked automatically for safety.</p>
 <p><strong>Worldwide.</strong> You can order from anywhere. Each item shows its price in its own currency.</p>
 <div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
+<dialog id="authDlg"><h2>Sign in</h2>
+<label>Email<input id="aEmail" type="email" autocomplete="email"></label>
+<label>Password<input id="aPass" type="password" autocomplete="current-password" minlength="8"></label>
+<p id="authMsg" class="note" role="alert"></p>
+<div class="row"><button class="ghost dark" data-close>Cancel</button><button id="aUp" class="ghost dark">Create account</button><button id="aIn" class="cta">Sign in</button></div></dialog>
 <div id="toast" role="status"></div>
 <div id="clerk-user" hidden></div>
-<script src="config.js"></script><script src="countries.js"></script><script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="config.js"></script><script src="countries.js"></script><script src="app.js"></script>
 </body></html>

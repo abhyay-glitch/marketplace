@@ -6,12 +6,12 @@ const dg=cur=>new Intl.NumberFormat("en",{style:"currency",currency:cur}).resolv
 const money=(c,cur="PHP")=>new Intl.NumberFormat(undefined,{style:"currency",currency:cur}).format(c/10**dg(cur));
 const cname=c=>{try{return new Intl.DisplayNames(undefined,{type:"region"}).of(c)}catch{return c}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let products=[],cat="All",ctry="All",cart=JSON.parse(localStorage.getItem("cart")||"[]"),clerk=null;
+let products=[],cat="All",ctry="All",cart=JSON.parse(localStorage.getItem("cart")||"[]"),sb=null,session=null;
 const names=Object.keys(C).sort((a,b)=>cname(a).localeCompare(cname(b)));
 $("#countryFilter").innerHTML='<option value="All">All countries</option>'+names.map(c=>`<option value="${c}">${esc(cname(c))}</option>`).join("");
 $("#sCountry").innerHTML=names.map(c=>`<option value="${c}">${esc(cname(c))}</option>`).join("");$("#sCountry").value="PH";
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)};
-const token=async()=>clerk?.session?.getToken();
+const token=async()=>session?.access_token;
 async function api(path,opts={}){const t=await token();
  const r=await fetch("/api/"+path,{...opts,headers:{...(opts.headers||{}),...(t?{Authorization:"Bearer "+t}:{})}});
  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||"Request failed");return r.json()}
@@ -21,7 +21,7 @@ function render(){
  const q=$("#q").value.toLowerCase();
  const list=products.filter(p=>(cat==="All"||p.category===cat)&&(ctry==="All"||p.country===ctry)&&(p.title+p.description).toLowerCase().includes(q));
  $("#empty").hidden=list.length>0;
- $("#grid").innerHTML=list.map(p=>`<article class="card"><div class="thumb" ${p.image_key?`style="background-image:url(/api/img/${encodeURIComponent(p.image_key)})"`:""}>${p.image_key?"":esc(p.category)}</div>
+ $("#grid").innerHTML=list.map(p=>`<article class="card"><div class="thumb" ${p.image_key?`style="background-image:url(${photoUrl(p.image_key)})"`:""}>${p.image_key?"":esc(p.category)}</div>
   <div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><span class="where">${esc(p.city)}, ${esc(cname(p.country))}</span><span class="price">${money(p.price_cents,p.currency)}</span>
   <button data-add="${p.id}">Add to cart</button></div></article>`).join("");
  $("#cartCount").textContent=cart.reduce((n,i)=>n+i.qty,0);
@@ -48,31 +48,39 @@ document.addEventListener("click",async e=>{const t=e.target;
 $("#q").oninput=render;$("#countryFilter").onchange=e=>{ctry=e.target.value;render()};
 $("#cartBtn").onclick=()=>{renderCart();$("#cartDlg").showModal()};
 $("#sCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
-$("#sellBtn").onclick=()=>{if(!clerk?.user){toast("Sign in to post a listing");return clerk?.openSignIn()}$("#sellDlg").showModal()};
-$("#authBtn").onclick=()=>clerk?.user?clerk.signOut().then(()=>location.reload()):clerk?clerk.openSignIn():toast("Add your Clerk key in public/config.js");
+$("#sellBtn").onclick=()=>{if(!session){toast("Sign in first");return openAuth()}$("#sellDlg").showModal()};
+$("#authBtn").onclick=()=>session?sb.auth.signOut():sb?openAuth():toast("Add your Supabase keys in public/config.js");
 $("#sSave").onclick=async()=>{try{
  let image_key=null;const f=$("#sImg").files[0];
- if(f){const fd=new FormData();fd.append("file",await shrink(f),"photo.jpg");image_key=(await api("upload",{method:"POST",body:fd})).key}
+ if(f&&window.PLAZA?.photos){const fd=new FormData();fd.append("file",await shrink(f),"photo.jpg");image_key=(await api("upload",{method:"POST",body:fd})).key}
  const address={};document.querySelectorAll("[data-a]").forEach(i=>address[i.dataset.a]=i.value.trim());
  await api("products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:$("#sTitle").value,price:+$("#sPrice").value,category:$("#sCat").value,description:$("#sDesc").value,image_key,country:$("#sCountry").value,address})});
  $("#sellDlg").close();toast("Listing published");load()}catch(err){toast(err.message)}};
 $("#checkout").onclick=async()=>{
  if(!cart.length)return toast("Your cart is empty");
- if(!clerk?.user){toast("Sign in to place your order");return clerk?.openSignIn()}
+ if(!session){toast("Sign in to place your order");return openAuth()}
  try{await api("orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart})});cart=[];renderCart();$("#cartDlg").close();toast("Order placed. Check your email.")}catch(err){toast(err.message)}};
-function initClerk(){const k=window.PLAZA?.clerkKey;if(!k)return;
- const host=atob(k.split("_")[2]).slice(0,-1),s=document.createElement("script");
- s.async=true;s.crossOrigin="anonymous";s.dataset.clerkPublishableKey=k;
- s.src=`https://${host}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
- s.onload=async()=>{await window.Clerk.load();clerk=window.Clerk;$("#authBtn").textContent=clerk.user?"Sign out":"Sign in";load();
-  if(clerk.user)try{if((await api("me")).admin){$("#adminBtn").hidden=false;$("#sellBtn").hidden=false}}catch{}};
- document.head.appendChild(s)}
+function photoUrl(k){return `${(window.PLAZA?.supabaseUrl||"").replace(/\/$/,"")}/storage/v1/object/public/photos/${k.split("/").map(encodeURIComponent).join("/")}`}
+function openAuth(){$("#authMsg").textContent="";$("#authDlg").showModal()}
+async function doAuth(signup){const email=$("#aEmail").value.trim(),password=$("#aPass").value,msg=$("#authMsg");
+ if(!email||password.length<8)return msg.textContent="Enter your email and a password of at least 8 characters.";
+ const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+ if(r.error)return msg.textContent=r.error.message;
+ if(signup&&!r.data.session)return msg.textContent="Check your email to confirm your account, then sign in.";
+ $("#authDlg").close()}
+async function setSession(s){session=s;$("#authBtn").textContent=s?"Sign out":"Sign in";$("#adminBtn").hidden=true;$("#sellBtn").hidden=true;
+ if(s)try{if((await api("me")).admin){$("#adminBtn").hidden=false;$("#sellBtn").hidden=false}}catch{}
+ load()}
+function initAuth(){const {supabaseUrl:u,supabaseAnonKey:k}=window.PLAZA||{};if(!u||!k||!window.supabase)return;
+ sb=window.supabase.createClient(u,k);
+ sb.auth.onAuthStateChange((_e,s)=>setSession(s));$("#aIn").onclick=()=>doAuth(false);$("#aUp").onclick=()=>doAuth(true)}
 async function openAdmin(){try{const o=await api("orders");
  $("#adminBody").innerHTML="<h3>Listings</h3>"+(products.map(p=>`<div class="line"><span>${esc(p.title)} (${money(p.price_cents,p.currency)})<br><small>${esc(p.city)}, ${esc(cname(p.country))}${p.address?" · "+esc(Object.values(p.address).join(", ")):""}</small></span><button data-del="${p.id}">Delete</button></div>`).join("")||"<p>No listings yet.</p>")
   +"<h3>Orders</h3>"+(o.length?o.map(r=>`<div class="line"><span>${esc(r.email||"No email")}<br><small>${(r.items||[]).map(i=>esc(i.title)+" × "+i.qty).join(", ")}</small></span><strong>${money(r.total_cents,r.currency)}</strong></div>`).join(""):"<p>No orders yet.</p>");
  if(!$("#adminDlg").open)$("#adminDlg").showModal()}catch(err){toast(err.message)}}
 $("#adminBtn").onclick=openAdmin;
-function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");
- c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.82)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement("canvas");
+ c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.75)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+if(!window.PLAZA?.photos)$("#sImg").closest("label").style.display="none";
 $("#rulesBtn").onclick=()=>$("#rulesDlg").showModal();
-load();initClerk();
+load();initAuth();
