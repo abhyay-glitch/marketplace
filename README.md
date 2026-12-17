@@ -9,9 +9,12 @@ Open `public/index.html` to preview in demo mode (sample listings, no sign-in).
 2. **Clerk**: create an app, copy the publishable key into `public/config.js` and the secret key for step 5.
 3. **Resend**: verify your domain, create an API key.
 4. **R2**: `npx wrangler r2 bucket create plaza-images`
-5. **Cloudflare Pages**: push this folder to GitHub, then Workers & Pages > Create > Pages > connect repo.
-   Build command: (none). Output directory: `public`. Add variables: `DATABASE_URL`, `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `MAIL_FROM`.
-   Settings > Functions > R2 bucket binding: name `BUCKET`, bucket `plaza-images`.
+5. **Cloudflare Pages** (not a Worker): push the *contents* of this folder to GitHub so `public/`, `functions/` and `package.json` are at the repo root.
+   Dashboard: Workers & Pages > Create > **Pages** tab > Connect to Git (if you only see Workers, click "Looking to deploy Pages? Get started").
+   Framework: None. Build command: leave empty. Build output directory: `public`. Root directory: empty.
+   Add variables: `DATABASE_URL`, `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `MAIL_FROM`.
+   After the first deploy: Settings > Bindings > add R2 bucket, name `BUCKET`, bucket `plaza-images`, then redeploy.
+   Do not use `npx wrangler deploy` (that is for Workers). For CLI deploys use `npm run deploy`.
 6. In Clerk, add your `*.pages.dev` (or custom) domain to allowed origins.
 
 Local test: `npm install`, copy `.dev.vars.example` to `.dev.vars`, then `npm run dev`.
