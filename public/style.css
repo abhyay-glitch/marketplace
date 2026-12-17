@@ -41,3 +41,5 @@ label input,label select,label textarea{display:block;width:100%;margin-top:.25r
 #toast{position:fixed;bottom:1.2rem;left:50%;transform:translate(-50%,200%);background:var(--lime);color:var(--ink);border:2px solid var(--burgundy);padding:.7rem 1.2rem;border-radius:999px;font-weight:700;transition:transform .25s}
 #toast.show{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+dialog{max-height:90vh;overflow:auto}#adminDlg{width:min(40rem,94vw)}#adminDlg h3{margin:1rem 0 .3rem;color:var(--burgundy)}
+.note{font-size:.85rem;color:var(--deep);margin:0 0 .8rem}.foot{padding:1rem clamp(1rem,4vw,3rem) 3rem}dialog p{margin:.6rem 0}

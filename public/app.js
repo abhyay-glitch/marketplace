@@ -34,6 +34,7 @@ document.addEventListener("click",async e=>{const t=e.target;
  if(t.dataset.c){cat=t.dataset.c;render()}
  if(t.dataset.add){const p=products.find(x=>x.id==t.dataset.add),i=cart.find(x=>x.id==p.id);i?i.qty++:cart.push({id:p.id,title:p.title,price_cents:p.price_cents,qty:1});renderCart();toast("Added to cart")}
  if(t.dataset.rm){cart=cart.filter(i=>i.id!=t.dataset.rm);renderCart()}
+ if(t.dataset.del&&confirm("Delete this listing?")){try{await api("products?id="+t.dataset.del,{method:"DELETE"});toast("Listing deleted");await load();openAdmin()}catch(err){toast(err.message)}}
  if(t.dataset.close)t.closest("dialog").close();
 });
 $("#q").oninput=render;
@@ -43,7 +44,7 @@ $("#sellBtn").onclick=()=>{if(!clerk?.user){toast("Sign in to post a listing");r
 $("#authBtn").onclick=()=>clerk?.user?clerk.signOut().then(()=>location.reload()):clerk?clerk.openSignIn():toast("Add your Clerk key in public/config.js");
 $("#sSave").onclick=async()=>{try{
  let image_key=null;const f=$("#sImg").files[0];
- if(f){const fd=new FormData();fd.append("file",f);image_key=(await api("upload",{method:"POST",body:fd})).key}
+ if(f){const fd=new FormData();fd.append("file",await shrink(f),"photo.jpg");image_key=(await api("upload",{method:"POST",body:fd})).key}
  await api("products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:$("#sTitle").value,price:+$("#sPrice").value,category:$("#sCat").value,description:$("#sDesc").value,image_key})});
  $("#sellDlg").close();toast("Listing published");load()}catch(err){toast(err.message)}};
 $("#checkout").onclick=async()=>{
@@ -54,6 +55,17 @@ function initClerk(){const k=window.PLAZA?.clerkKey;if(!k)return;
  const host=atob(k.split("_")[2]).slice(0,-1),s=document.createElement("script");
  s.async=true;s.crossOrigin="anonymous";s.dataset.clerkPublishableKey=k;
  s.src=`https://${host}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
- s.onload=async()=>{await window.Clerk.load();clerk=window.Clerk;$("#authBtn").textContent=clerk.user?"Sign out":"Sign in";load()};
+ s.onload=async()=>{await window.Clerk.load();clerk=window.Clerk;$("#authBtn").textContent=clerk.user?"Sign out":"Sign in";load();
+  if(clerk.user)try{if((await api("me")).admin)$("#adminBtn").hidden=false}catch{}};
  document.head.appendChild(s)}
 load();initClerk();
+
+async function openAdmin(){try{const o=await api("orders");
+ $("#adminBody").innerHTML="<h3>Listings</h3>"+(products.map(p=>`<div class="line"><span>${esc(p.title)} (${peso(p.price_cents)})</span><button data-del="${p.id}">Delete</button></div>`).join("")||"<p>No listings yet.</p>")
+  +"<h3>Orders</h3>"+(o.length?o.map(r=>`<div class="line"><span>${esc(r.email||"No email")}<br><small>${(r.items||[]).map(i=>esc(i.title)+" × "+i.qty).join(", ")}</small></span><strong>${peso(r.total_cents)}</strong></div>`).join(""):"<p>No orders yet.</p>");
+ if(!$("#adminDlg").open)$("#adminDlg").showModal()}catch(err){toast(err.message)}}
+$("#adminBtn").onclick=openAdmin;
+
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");
+ c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.82)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+$("#rulesBtn").onclick=()=>$("#rulesDlg").showModal();

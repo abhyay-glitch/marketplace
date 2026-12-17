@@ -11,6 +11,7 @@
   <input id="q" type="search" placeholder="Search listings" aria-label="Search listings">
   <nav>
     <button id="sellBtn" class="ghost">Sell something</button>
+    <button id="adminBtn" class="ghost" hidden>Admin</button>
     <button id="authBtn" class="ghost">Sign in</button>
     <button id="cartBtn" class="cart">Cart (<span id="cartCount">0</span>)</button>
   </nav>
@@ -31,8 +32,17 @@
   <label>Price (₱)<input id="sPrice" type="number" min="1"></label>
   <label>Category<select id="sCat"></select></label>
   <label>Description<textarea id="sDesc" rows="3" maxlength="400"></textarea></label>
+  <p class="note">Listings are checked automatically. No bad language, personal contact details, links or restricted items.</p>
   <label>Photo<input id="sImg" type="file" accept="image/*"></label>
   <div class="row"><button class="ghost dark" data-close>Cancel</button><button id="sSave" class="cta">Publish listing</button></div></dialog>
+<dialog id="adminDlg"><h2>Admin</h2><div id="adminBody"></div><div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
+<footer class="foot"><button id="rulesBtn" class="ghost dark">Privacy and listing rules</button></footer>
+<dialog id="rulesDlg"><h2>Privacy and listing rules</h2>
+<p><strong>What we collect.</strong> Your sign-in details are handled by Clerk. We keep your email for order confirmations, and your orders and listings. We do not sell your data.</p>
+<p><strong>What you can list.</strong> Safe, legal, family-friendly items and services with a clear title, description and photo.</p>
+<p><strong>What is blocked automatically.</strong> Bad language, adult or violent content, drugs, weapons, scams, and listings or photos that show phone numbers, emails, links, social media names or personal IDs. Buyers order through Plaza, so you never need to share contact details.</p>
+<p><strong>If a listing is blocked.</strong> Edit it and try again. The admin can also remove listings that break these rules.</p>
+<div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
 <div id="toast" role="status"></div>
 <div id="clerk-user" hidden></div>
 <script src="config.js"></script><script src="app.js"></script>
