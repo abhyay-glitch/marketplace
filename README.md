@@ -23,3 +23,6 @@ Local test: `npm install`, copy `.dev.vars.example` to `.dev.vars`, then `npm ru
 ## Security notes
 Prices are read from the database at checkout, input is validated and HTML-escaped, tokens are verified server-side, and `_headers` adds standard security headers.
 Payments are not included. Add PayMongo or Stripe before taking real money.
+
+## Who can list products
+Only emails in `ADMIN_EMAILS` can add listings or upload photos (checked on the server). Everyone else can browse, sign in and order. If `ADMIN_EMAILS` is empty, nobody can add listings.
