@@ -17,6 +17,8 @@
   <nav>
     <button id="sellBtn" class="ghost" hidden>Add listing</button>
     <button id="adminBtn" class="ghost" hidden>Admin</button>
+    <button id="ordersBtn" class="ghost" hidden>My orders</button>
+    <button id="msgBtn" class="ghost" hidden>Messages</button>
     <button id="authBtn" class="ghost">Sign in</button>
     <button id="cartBtn" class="cart">Cart (<span id="cartCount">0</span>)</button>
   </nav>
@@ -25,6 +27,7 @@
   <h1>Made nearby. Bought directly.</h1>
   <p>Browse listings from local sellers, or post your own in a minute.</p>
   <div id="cats" class="cats" role="group" aria-label="Categories"></div>
+  <div id="subs" class="cats" role="group" aria-label="Sub-categories"></div>
   <select id="countryFilter" aria-label="Country"></select>
 </section>
 <main><div id="grid" class="grid"></div><p id="empty" hidden>No listings match. Try another search or category.</p></main>
@@ -34,21 +37,24 @@
   <div class="row"><button class="ghost dark" data-close>Keep shopping</button><button id="checkout" class="cta">Place order</button></div></dialog>
 
 <dialog id="sellDlg"><h2>New listing</h2>
-  <label>Where are you selling from?<select id="sCountry"></select></label>
   <label>Title<input id="sTitle" maxlength="80"></label>
+  <div class="g2"><label>Category<select id="sCat"></select></label><label>Sub-category<select id="sSub"></select></label></div>
+  <div class="g2"><label>Selling from<select id="sCountry"></select></label><label>City (optional)<input id="sCity" maxlength="60"></label></div>
   <label>Price (<span id="sCur">PHP</span>)<input id="sPrice" type="number" min="0.01" step="any"></label>
-  <label>Category<select id="sCat"></select></label>
-  <label>Description<textarea id="sDesc" rows="3" maxlength="400"></textarea></label>
-  <div id="addrFields"></div>
-  <p class="note">Only your city and country are shown. Your full address stays private.</p>
-  <p class="note">Listings are checked automatically. No bad language, personal contact details, links or restricted items.</p>
-  <label>Photo<input id="sImg" type="file" accept="image/*"></label>
-  <div class="row"><button class="ghost dark" data-close>Cancel</button><button id="sSave" class="cta">Publish listing</button></div></dialog>
+  <div id="sAttrs" class="g2"></div>
+  <label>Description<textarea id="sDesc" rows="2" maxlength="400"></textarea></label>
+  <label>Photos <span id="picCount" class="note">0/10</span><input id="sImgs" type="file" accept="image/*" multiple></label>
+  <div id="sThumbs" class="thumbs"></div>
+  <p id="sErr" class="msg err" role="alert"></p>
+  <p class="note">Listings are checked automatically: no bad language, contact details, links or restricted items.</p>
+  <div class="row sticky"><button class="ghost dark" data-close type="button">Cancel</button><button id="sSave" class="cta" type="button">Publish listing</button></div></dialog>
+<dialog id="detailDlg"><div id="detailBody"></div></dialog>
 <dialog id="adminDlg"><h2>Admin</h2><div id="adminBody"></div><div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
 <footer class="foot"><button id="rulesBtn" class="ghost dark">Privacy and listing rules</button></footer>
 <dialog id="rulesDlg"><h2>Privacy and listing rules</h2>
 <p><strong>What we collect.</strong> Sign-in is handled by Supabase. We keep your email, and your orders, only to send confirmations and process your purchase. We do not sell your data.</p>
 <p><strong>Who lists items.</strong> Only the store owner adds products. Every listing and photo is also checked automatically for safety.</p>
+<p><strong>Payments.</strong> After you place an order, the payment details (GCash or bank) are shown only to you, inside Plaza and in your confirmation email. Pay only to those details. The store never asks for your OTP, MPIN or password.</p>
 <p><strong>Worldwide.</strong> You can order from anywhere. Each item shows its price in its own currency.</p>
 <div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
 <dialog id="authDlg" aria-labelledby="authTitle">
@@ -77,6 +83,12 @@
 <label>Confirm new password<input id="rPass2" type="password" autocomplete="new-password" minlength="8"></label>
 <p id="resetMsg" class="note" role="alert"></p>
 <div class="row"><button id="rSave" class="cta">Save password</button></div></dialog>
+<dialog id="payDlg"><div id="payBody"></div></dialog>
+<dialog id="ordersDlg"><h2>My orders</h2><div id="ordersBody"></div><div class="row"><button class="ghost dark" data-close type="button">Close</button></div></dialog>
+<dialog id="msgDlg"><h2>Messages</h2><div id="mList" class="msgs"></div>
+  <label>Write to the store<textarea id="mText" rows="2" maxlength="1000"></textarea></label>
+  <p id="mErr" class="msg err" role="alert"></p>
+  <div class="row"><button class="ghost dark" data-close type="button">Close</button><button id="mSend" class="cta" type="button">Send</button></div></dialog>
 <div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="config.js"></script><script src="countries.js"></script><script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="config.js"></script><script src="countries.js"></script><script src="catalog.js"></script><script src="app.js"></script>
 </body></html>
