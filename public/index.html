@@ -4,6 +4,11 @@
 <title>Plaza – buy and sell local</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5E1A2E">
 <link rel="stylesheet" href="style.css">
 </head><body>
 <header class="top">
@@ -50,8 +55,13 @@
 <label>Email<input id="aEmail" type="email" autocomplete="email"></label>
 <label>Password<input id="aPass" type="password" autocomplete="current-password" minlength="8"></label>
 <p id="authMsg" class="note" role="alert"></p>
+<p class="note"><button id="aForgot" class="link" type="button">Forgot password?</button> · <button id="aResend" class="link" type="button">Resend confirmation email</button></p>
 <div class="row"><button class="ghost dark" data-close>Cancel</button><button id="aUp" class="ghost dark">Create account</button><button id="aIn" class="cta">Sign in</button></div></dialog>
+<dialog id="resetDlg"><h2>Set a new password</h2>
+<label>New password<input id="rPass" type="password" autocomplete="new-password" minlength="8"></label>
+<label>Confirm new password<input id="rPass2" type="password" autocomplete="new-password" minlength="8"></label>
+<p id="resetMsg" class="note" role="alert"></p>
+<div class="row"><button id="rSave" class="cta">Save password</button></div></dialog>
 <div id="toast" role="status"></div>
-<div id="clerk-user" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="config.js"></script><script src="countries.js"></script><script src="app.js"></script>
 </body></html>

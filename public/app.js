@@ -68,12 +68,27 @@ async function doAuth(signup){const email=$("#aEmail").value.trim(),password=$("
  if(r.error)return msg.textContent=r.error.message;
  if(signup&&!r.data.session)return msg.textContent="Check your email to confirm your account, then sign in.";
  $("#authDlg").close()}
+async function forgot(){const email=$("#aEmail").value.trim(),msg=$("#authMsg");
+ if(!email)return msg.textContent="Type your email in the box above first.";
+ const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+ msg.textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way. Check your inbox and spam folder."}
+async function resendConfirm(){const email=$("#aEmail").value.trim(),msg=$("#authMsg");
+ if(!email)return msg.textContent="Type your email in the box above first.";
+ const r=await sb.auth.resend({type:"signup",email});
+ msg.textContent=r.error?r.error.message:"Confirmation email sent. Check your inbox and spam folder."}
+async function saveNewPass(){const a=$("#rPass").value,b=$("#rPass2").value,msg=$("#resetMsg");
+ if(a.length<8)return msg.textContent="Use at least 8 characters.";
+ if(a!==b)return msg.textContent="The two passwords don't match.";
+ const r=await sb.auth.updateUser({password:a});
+ if(r.error)return msg.textContent=r.error.message;
+ $("#resetDlg").close();history.replaceState(null,"",location.pathname);toast("Password updated. You are signed in.")}
 async function setSession(s){session=s;$("#authBtn").textContent=s?"Sign out":"Sign in";$("#adminBtn").hidden=true;$("#sellBtn").hidden=true;
  if(s)try{if((await api("me")).admin){$("#adminBtn").hidden=false;$("#sellBtn").hidden=false}}catch{}
  load()}
 function initAuth(){const {supabaseUrl:u,supabaseAnonKey:k}=window.PLAZA||{};if(!u||!k||!window.supabase)return;
  sb=window.supabase.createClient(u,k);
- sb.auth.onAuthStateChange((_e,s)=>setSession(s));$("#aIn").onclick=()=>doAuth(false);$("#aUp").onclick=()=>doAuth(true)}
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")$("#resetDlg").showModal();setSession(s)});
+ $("#aIn").onclick=()=>doAuth(false);$("#aUp").onclick=()=>doAuth(true);$("#aForgot").onclick=forgot;$("#aResend").onclick=resendConfirm;$("#rSave").onclick=saveNewPass}
 async function openAdmin(){try{const o=await api("orders");
  $("#adminBody").innerHTML="<h3>Listings</h3>"+(products.map(p=>`<div class="line"><span>${esc(p.title)} (${money(p.price_cents,p.currency)})<br><small>${esc(p.city)}, ${esc(cname(p.country))}${p.address?" · "+esc(Object.values(p.address).join(", ")):""}</small></span><button data-del="${p.id}">Delete</button></div>`).join("")||"<p>No listings yet.</p>")
   +"<h3>Orders</h3>"+(o.length?o.map(r=>`<div class="line"><span>${esc(r.email||"No email")}<br><small>${(r.items||[]).map(i=>esc(i.title)+" × "+i.qty).join(", ")}</small></span><strong>${money(r.total_cents,r.currency)}</strong></div>`).join(""):"<p>No orders yet.</p>");
