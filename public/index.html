@@ -51,12 +51,27 @@
 <p><strong>Who lists items.</strong> Only the store owner adds products. Every listing and photo is also checked automatically for safety.</p>
 <p><strong>Worldwide.</strong> You can order from anywhere. Each item shows its price in its own currency.</p>
 <div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
-<dialog id="authDlg"><h2>Sign in</h2>
-<label>Email<input id="aEmail" type="email" autocomplete="email"></label>
-<label>Password<input id="aPass" type="password" autocomplete="current-password" minlength="8"></label>
-<p id="authMsg" class="note" role="alert"></p>
-<p class="note"><button id="aForgot" class="link" type="button">Forgot password?</button> · <button id="aResend" class="link" type="button">Resend confirmation email</button></p>
-<div class="row"><button class="ghost dark" data-close>Cancel</button><button id="aUp" class="ghost dark">Create account</button><button id="aIn" class="cta">Sign in</button></div></dialog>
+<dialog id="authDlg" aria-labelledby="authTitle">
+<h2 id="authTitle">Welcome back</h2>
+<div class="tabs" role="tablist"><button id="tabIn" role="tab" aria-selected="true" type="button">Sign in</button><button id="tabUp" role="tab" aria-selected="false" type="button">Create account</button></div>
+<form id="inForm" novalidate>
+ <label>Email<input id="iEmail" type="email" autocomplete="email" inputmode="email"></label>
+ <label>Password<span class="pw"><input id="iPass" type="password" autocomplete="current-password"><button type="button" class="link" data-show="iPass">Show</button></span></label>
+ <div class="row split"><button id="aForgot" class="link" type="button">Forgot password?</button><button id="iGo" class="cta" type="submit">Sign in</button></div>
+</form>
+<form id="upForm" novalidate hidden>
+ <label>Full name<input id="uName" autocomplete="name" maxlength="80"></label>
+ <label>Email<input id="uEmail" type="email" autocomplete="email" inputmode="email"></label>
+ <label>Password<span class="pw"><input id="uPass" type="password" autocomplete="new-password"><button type="button" class="link" data-show="uPass">Show</button></span></label>
+ <ul class="req"><li id="r-len">At least 8 characters</li><li id="r-let">At least one letter</li><li id="r-num">At least one number</li></ul>
+ <label>Confirm password<span class="pw"><input id="uPass2" type="password" autocomplete="new-password"><button type="button" class="link" data-show="uPass2">Show</button></span></label>
+ <label class="check"><input id="uAgree" type="checkbox"> I agree to the <button type="button" class="link" id="rulesLink">Privacy and listing rules</button></label>
+ <div class="row"><button id="uGo" class="cta" type="submit">Create account</button></div>
+</form>
+<p id="authMsg" class="msg" role="alert"></p>
+<p class="note"><button id="aResend" class="link" type="button">Resend confirmation email</button></p>
+<div class="row"><button class="ghost dark" data-close type="button">Close</button></div>
+</dialog>
 <dialog id="resetDlg"><h2>Set a new password</h2>
 <label>New password<input id="rPass" type="password" autocomplete="new-password" minlength="8"></label>
 <label>Confirm new password<input id="rPass2" type="password" autocomplete="new-password" minlength="8"></label>

@@ -2,9 +2,10 @@ const CATS=["Food","Crafts","Home","Fashion","Services"],C=window.COUNTRIES;
 const D=(id,title,p,category,description,city="Iloilo City")=>({id,title,price_cents:p,category,description,country:"PH",city,currency:"PHP"});
 const DEMO=[D(1,"Handwoven buri basket",45000,"Crafts","Sturdy market basket, woven in Iloilo."),D(2,"Dried mango, 500g",32000,"Food","No added sugar. Packed weekly.","Cebu City"),D(3,"Hablon throw pillow",68000,"Home","Traditional Panay weave, 18-inch cover."),D(4,"Beaded tote bag",89000,"Fashion","Lined, with inner zip pocket.","Manila"),D(5,"Logo design (1 concept)",250000,"Services","Delivered in 3 days as PNG and SVG."),D(6,"Calamansi marmalade",21000,"Food","Small batch, 250ml jar.")];
 const $=s=>document.querySelector(s);
-const dg=cur=>new Intl.NumberFormat("en",{style:"currency",currency:cur}).resolvedOptions().maximumFractionDigits;
-const money=(c,cur="PHP")=>new Intl.NumberFormat(undefined,{style:"currency",currency:cur}).format(c/10**dg(cur));
-const cname=c=>{try{return new Intl.DisplayNames(undefined,{type:"region"}).of(c)}catch{return c}};
+const FM={},fm=cur=>FM[cur]||(FM[cur]=new Intl.NumberFormat(undefined,{style:"currency",currency:cur}));
+const money=(c,cur="PHP")=>{const f=fm(cur);return f.format(c/10**f.resolvedOptions().maximumFractionDigits)};
+const DN=(()=>{try{return new Intl.DisplayNames(undefined,{type:"region"})}catch{return null}})();
+const cname=c=>{try{return DN.of(c)}catch{return c}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let products=[],cat="All",ctry="All",cart=JSON.parse(localStorage.getItem("cart")||"[]"),sb=null,session=null;
 const names=Object.keys(C).sort((a,b)=>cname(a).localeCompare(cname(b)));
@@ -61,34 +62,59 @@ $("#checkout").onclick=async()=>{
  if(!session){toast("Sign in to place your order");return openAuth()}
  try{await api("orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart})});cart=[];renderCart();$("#cartDlg").close();toast("Order placed. Check your email.")}catch(err){toast(err.message)}};
 function photoUrl(k){return `${(window.PLAZA?.supabaseUrl||"").replace(/\/$/,"")}/storage/v1/object/public/photos/${k.split("/").map(encodeURIComponent).join("/")}`}
-function openAuth(){$("#authMsg").textContent="";$("#authDlg").showModal()}
-async function doAuth(signup){const email=$("#aEmail").value.trim(),password=$("#aPass").value,msg=$("#authMsg");
- if(!email||password.length<8)return msg.textContent="Enter your email and a password of at least 8 characters.";
- const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
- if(r.error)return msg.textContent=r.error.message;
- if(signup&&!r.data.session)return msg.textContent="Check your email to confirm your account, then sign in.";
- $("#authDlg").close()}
-async function forgot(){const email=$("#aEmail").value.trim(),msg=$("#authMsg");
- if(!email)return msg.textContent="Type your email in the box above first.";
+const MSG={"Invalid login credentials":"Wrong email or password. If you haven't created an account yet, choose Create account.",
+ "Email not confirmed":"Your email isn't confirmed yet. Open the confirmation email we sent, or tap Resend confirmation email.",
+ "User already registered":"This email already has an account. Please sign in, or use Forgot password."};
+const say=(t,kind="err")=>{const m=$("#authMsg");m.textContent=t;m.className="msg "+(t?kind:"")};
+const nice=e=>MSG[e.message]||(/rate limit/i.test(e.message)?"Too many emails were sent. Please wait a few minutes and try again.":e.message);
+const busy=(b,on,label)=>{b.disabled=on;b.textContent=on?"Please wait…":label};
+const pwOk=p=>p.length>=8&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+function pwHint(){const p=$("#uPass").value;[["len",p.length>=8],["let",/[A-Za-z]/.test(p)],["num",/\d/.test(p)]].forEach(([k,ok])=>$("#r-"+k).className=ok?"ok":"")}
+function tab(w){const up=w==="up";$("#inForm").hidden=up;$("#upForm").hidden=!up;$("#tabIn").setAttribute("aria-selected",!up);$("#tabUp").setAttribute("aria-selected",up);$("#authTitle").textContent=up?"Create your account":"Welcome back";say("")}
+function openAuth(w="in"){tab(w);$("#authDlg").showModal()}
+async function signIn(e){e.preventDefault();const email=$("#iEmail").value.trim(),password=$("#iPass").value,b=$("#iGo");
+ if(!email||!password)return say("Enter your email and password.");
+ busy(b,true);const r=await sb.auth.signInWithPassword({email,password});busy(b,false,"Sign in");
+ if(r.error)return say(nice(r.error));
+ $("#authDlg").close();toast("Signed in")}
+async function signUp(e){e.preventDefault();const name=$("#uName").value.trim(),email=$("#uEmail").value.trim(),p=$("#uPass").value,b=$("#uGo");
+ if(name.length<2)return say("Enter your full name.");
+ if(!/^\S+@\S+\.\S+$/.test(email))return say("Enter a valid email address.");
+ if(!pwOk(p))return say("Your password needs at least 8 characters, with a letter and a number.");
+ if(p!==$("#uPass2").value)return say("The two passwords don't match.");
+ if(!$("#uAgree").checked)return say("Please agree to the Privacy and listing rules to continue.");
+ busy(b,true);const r=await sb.auth.signUp({email,password:p,options:{data:{full_name:name},emailRedirectTo:location.origin}});busy(b,false,"Create account");
+ const exists=r.error?.message==="User already registered"||(r.data?.user&&r.data.user.identities?.length===0);
+ if(exists){tab("in");$("#iEmail").value=email;return say(MSG["User already registered"])}
+ if(r.error)return say(nice(r.error));
+ if(!r.data.session)return say("Account created. We sent a confirmation link to "+email+". Open it (check Spam too), then sign in.","ok");
+ $("#authDlg").close();toast("Welcome, "+name.split(" ")[0]+"!")}
+async function forgot(){const email=$("#iEmail").value.trim();
+ if(!email)return say("Type your email in the box above first.");
  const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
- msg.textContent=r.error?r.error.message:"If that email has an account, a reset link is on its way. Check your inbox and spam folder."}
-async function resendConfirm(){const email=$("#aEmail").value.trim(),msg=$("#authMsg");
- if(!email)return msg.textContent="Type your email in the box above first.";
+ say(r.error?nice(r.error):"If that email has an account, a reset link is on its way. Check your inbox and spam folder.",r.error?"err":"ok")}
+async function resendConfirm(){const email=($("#iEmail").value||$("#uEmail").value).trim();
+ if(!email)return say("Type your email first.");
  const r=await sb.auth.resend({type:"signup",email});
- msg.textContent=r.error?r.error.message:"Confirmation email sent. Check your inbox and spam folder."}
+ say(r.error?nice(r.error):"Confirmation email sent. Check your inbox and spam folder.",r.error?"err":"ok")}
 async function saveNewPass(){const a=$("#rPass").value,b=$("#rPass2").value,msg=$("#resetMsg");
- if(a.length<8)return msg.textContent="Use at least 8 characters.";
+ if(!pwOk(a))return msg.textContent="Use at least 8 characters, with a letter and a number.";
  if(a!==b)return msg.textContent="The two passwords don't match.";
  const r=await sb.auth.updateUser({password:a});
  if(r.error)return msg.textContent=r.error.message;
  $("#resetDlg").close();history.replaceState(null,"",location.pathname);toast("Password updated. You are signed in.")}
-async function setSession(s){session=s;$("#authBtn").textContent=s?"Sign out":"Sign in";$("#adminBtn").hidden=true;$("#sellBtn").hidden=true;
+let lastUid;
+async function setSession(s){session=s;const uid=s?.user?.id||null;$("#authBtn").textContent=s?"Sign out":"Sign in";
+ if(uid===lastUid)return;const first=lastUid===undefined;lastUid=uid;
+ $("#adminBtn").hidden=true;$("#sellBtn").hidden=true;
  if(s)try{if((await api("me")).admin){$("#adminBtn").hidden=false;$("#sellBtn").hidden=false}}catch{}
- load()}
+ if(!(first&&!s))load()}
+document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const i=$("#"+b.dataset.show),t=i.type==="password";i.type=t?"text":"password";b.textContent=t?"Hide":"Show"});
 function initAuth(){const {supabaseUrl:u,supabaseAnonKey:k}=window.PLAZA||{};if(!u||!k||!window.supabase)return;
  sb=window.supabase.createClient(u,k);
- sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")$("#resetDlg").showModal();setSession(s)});
- $("#aIn").onclick=()=>doAuth(false);$("#aUp").onclick=()=>doAuth(true);$("#aForgot").onclick=forgot;$("#aResend").onclick=resendConfirm;$("#rSave").onclick=saveNewPass}
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")$("#resetDlg").showModal();setTimeout(()=>setSession(s),0)});
+ $("#inForm").onsubmit=signIn;$("#upForm").onsubmit=signUp;$("#tabIn").onclick=()=>tab("in");$("#tabUp").onclick=()=>tab("up");
+ $("#aForgot").onclick=forgot;$("#aResend").onclick=resendConfirm;$("#rSave").onclick=saveNewPass;$("#uPass").oninput=pwHint}
 async function openAdmin(){try{const o=await api("orders");
  $("#adminBody").innerHTML="<h3>Listings</h3>"+(products.map(p=>`<div class="line"><span>${esc(p.title)} (${money(p.price_cents,p.currency)})<br><small>${esc(p.city)}, ${esc(cname(p.country))}${p.address?" · "+esc(Object.values(p.address).join(", ")):""}</small></span><button data-del="${p.id}">Delete</button></div>`).join("")||"<p>No listings yet.</p>")
   +"<h3>Orders</h3>"+(o.length?o.map(r=>`<div class="line"><span>${esc(r.email||"No email")}<br><small>${(r.items||[]).map(i=>esc(i.title)+" × "+i.qty).join(", ")}</small></span><strong>${money(r.total_cents,r.currency)}</strong></div>`).join(""):"<p>No orders yet.</p>");
@@ -98,4 +124,5 @@ function shrink(file){return new Promise(res=>{const img=new Image();img.onload=
  c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.75)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
 if(!window.PLAZA?.photos)$("#sImg").closest("label").style.display="none";
 $("#rulesBtn").onclick=()=>$("#rulesDlg").showModal();
+$("#rulesLink").onclick=()=>$("#rulesDlg").showModal();
 load();initAuth();
