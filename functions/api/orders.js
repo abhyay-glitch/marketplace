@@ -1,6 +1,10 @@
 import { minorDigits } from "../_countries.js";
 import { sb, json, user, isAdmin } from "../_lib.js";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Email problems must never block an order.
+const send = (env, to, subject, html) => fetch("https://api.resend.com/emails", {
+  method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+  body: JSON.stringify({ from: env.MAIL_FROM, to, subject, html }) }).catch(() => {});
 export async function onRequestPost({ request, env }) {
   const uid = await user(request, env);
   if (!uid) return json({ error: "Sign in first" }, 401);
@@ -17,10 +21,11 @@ export async function onRequestPost({ request, env }) {
   const { data } = await s.auth.admin.getUserById(uid), email = data?.user?.email;
   const { error } = await s.from("orders").insert({ buyer_id: uid, email, items: lines, total_cents: total, currency: cur });
   if (error) return json({ error: "Could not place the order" }, 500);
-  if (email) await fetch("https://api.resend.com/emails", {
-    method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: email, subject: "Your Plaza order", html: `<h2>Thanks for your order</h2><ul>${lines.map((l) => `<li>${esc(l.title)} × ${l.qty}</li>`).join("")}</ul><p>Total: ${new Intl.NumberFormat("en", { style: "currency", currency: cur }).format(total / 10 ** minorDigits(cur))}</p>` }),
-  });
+  const money = new Intl.NumberFormat("en", { style: "currency", currency: cur }).format(total / 10 ** minorDigits(cur));
+  const list = `<ul>${lines.map((l) => `<li>${esc(l.title)} × ${l.qty}</li>`).join("")}</ul><p>Total: ${money}</p>`;
+  const admin = (env.ADMIN_EMAILS || "").split(",")[0]?.trim();
+  if (email) await send(env, email, "Your Plaza order", `<h2>Thanks for your order</h2>${list}`);
+  if (admin) await send(env, admin, "New Plaza order", `<h2>New order</h2><p>Buyer: ${esc(email || "unknown")}</p>${list}`);
   return json({ ok: true });
 }
 export async function onRequestGet({ request, env }) {
