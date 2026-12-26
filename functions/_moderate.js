@@ -17,8 +17,8 @@ export async function moderateText(env, { title, description, extra = "" }) {
   const n = norm(all);
   if (title.replace(/[^a-z]/gi, "").length < 3 || gibberish(title) || gibberish(description) || /(.)\1{7,}/.test(raw)) return no("Please write a clear title and description for your item.");
   if (PROFANE.test(n) || STRONG.test(n.replace(/\s/g, ""))) return no("Your listing has language that isn't allowed here. Please edit it and try again.");
-  if (BLOCKED_ITEMS.test(n) || SCAM.test(n)) return no("This type of item or offer can't be listed on Plaza.");
-  if (PHONE.test(raw) || EMAIL.test(all) || LINK.test(all) || CONTACT.test(all)) return no("Please remove phone numbers, emails, links and social media names. Buyers order through Plaza to keep everyone's details private.");
+  if (BLOCKED_ITEMS.test(n) || SCAM.test(n)) return no("This type of item or offer can't be listed on Marketplace Plaza.");
+  if (PHONE.test(raw) || EMAIL.test(all) || LINK.test(all) || CONTACT.test(all)) return no("Please remove phone numbers, emails, links and social media names. Buyers order through Marketplace Plaza to keep everyone's details private.");
   if (env.AI) {
     try {
       const r = await env.AI.run("@cf/meta/llama-guard-3-8b", { messages: [{ role: "user", content: all }] });

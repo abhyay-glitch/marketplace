@@ -1,19 +1,38 @@
 import { createClient } from "@supabase/supabase-js";
-// Server-only client. SUPABASE_SERVICE_KEY never reaches the browser.
-export const sb = (env) => createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-export const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "Content-Type": "application/json" } });
+let client;
+export const sb = (env) => client || (client = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }));
+export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { "Content-Type": "application/json", ...h } });
+// Small in-memory caches (per Cloudflare isolate) so each request does not call Supabase Auth again.
+const TOK = new Map(), USERS = new Map();
 export async function user(request, env) {
   const t = (request.headers.get("Authorization") || "").replace("Bearer ", "");
   if (!t) return null;
+  const hit = TOK.get(t);
+  if (hit && hit.exp > Date.now()) return hit.id;
   const { data, error } = await sb(env).auth.getUser(t);
-  return error || !data?.user ? null : data.user.id;
+  if (error || !data?.user) return null;
+  if (TOK.size > 500) TOK.clear();
+  if (USERS.size > 500) USERS.clear();
+  TOK.set(t, { id: data.user.id, exp: Date.now() + 60_000 });
+  USERS.set(data.user.id, data.user);
+  return data.user.id;
+}
+async function getUserObj(env, uid) {
+  const c = USERS.get(uid);
+  if (c) return c;
+  const { data } = await sb(env).auth.admin.getUserById(uid);
+  if (data?.user) USERS.set(uid, data.user);
+  return data?.user;
 }
 export async function isAdmin(env, uid) {
   const list = (env.ADMIN_EMAILS || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   if (!uid || !list.length) return false;
-  const { data } = await sb(env).auth.admin.getUserById(uid);
-  const u = data?.user;
+  const u = await getUserObj(env, uid);
   return !!u?.email && !!u.email_confirmed_at && list.includes(u.email.toLowerCase());
+}
+export async function who(env, uid) {
+  const u = await getUserObj(env, uid);
+  return { email: u?.email || "", name: u?.user_metadata?.full_name || "" };
 }
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Email problems must never block an order or a message.
@@ -21,7 +40,3 @@ export const send = (env, to, subject, html) => fetch("https://api.resend.com/em
   method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
   body: JSON.stringify({ from: env.MAIL_FROM, to, subject, html }) }).catch(() => {});
 export const adminEmail = (env) => (env.ADMIN_EMAILS || "").split(",")[0]?.trim();
-export async function who(env, uid) {
-  const { data } = await sb(env).auth.admin.getUserById(uid);
-  return { email: data?.user?.email || "", name: data?.user?.user_metadata?.full_name || "" };
-}
