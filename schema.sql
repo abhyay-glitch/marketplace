@@ -1,4 +1,5 @@
--- Run once in Supabase: SQL Editor > New query > paste > Run. (Already have tables? Run migration-listings.sql instead.)
+-- PLAZA DATABASE SETUP. Safe to run many times, on a new or an existing Supabase project.
+-- Supabase > SQL Editor > New query > paste everything > Run.
 create table if not exists products(
   id bigint generated always as identity primary key,
   title text not null, price_cents int not null check(price_cents>0),
@@ -18,10 +19,43 @@ create table if not exists messages(
   body text not null, listing_id bigint, listing_title text, buyer_email text, buyer_name text,
   read_by_admin boolean not null default false, read_by_buyer boolean not null default false,
   created_at timestamptz default now());
+create table if not exists reviews(
+  id bigint generated always as identity primary key,
+  order_id bigint not null, product_id bigint not null, buyer_id text not null, buyer_name text not null default 'Customer',
+  rating int not null check(rating between 1 and 5), quality int check(quality between 1 and 5),
+  communication int check(communication between 1 and 5), delivery int check(delivery between 1 and 5),
+  recommend boolean, comment text not null default '', created_at timestamptz default now(),
+  unique(order_id, product_id));
+create table if not exists feedback(
+  id bigint generated always as identity primary key,
+  user_id text, email text, rating int check(rating between 1 and 5),
+  message text not null, ip_hash text, created_at timestamptz default now());
+-- Columns added in later versions (for databases created earlier)
+alter table products add column if not exists subcategory text not null default '';
+alter table products add column if not exists images jsonb not null default '[]';
+alter table products add column if not exists attrs jsonb not null default '{}';
+alter table orders add column if not exists status text not null default 'awaiting_payment';
+alter table orders add column if not exists pay_method text;
+alter table orders add column if not exists pay_ref text;
+update products set category='Crafts & Handmade' where category='Crafts';
+update products set category='Food & Drinks' where category='Food';
+update products set category='Home & Living' where category='Home';
+alter table orders add column if not exists delivery_method text not null default 'pickup';
+alter table orders add column if not exists delivery_note text not null default '';
+alter table orders add column if not exists proof_key text;
+-- Speed
+create index if not exists products_created on products(created_at desc);
+create index if not exists orders_buyer on orders(buyer_id, created_at desc);
+create index if not exists messages_thread on messages(thread_id, id);
+create index if not exists reviews_product on reviews(product_id);
+create index if not exists feedback_ip on feedback(ip_hash, created_at);
+-- Security: Row Level Security ON with no public policies. Only the server (secret key) can read or write.
 alter table products enable row level security;
 alter table orders enable row level security;
 alter table messages enable row level security;
+alter table reviews enable row level security;
+alter table feedback enable row level security;
+-- Public bucket for product photos (anyone can view, only the server can upload)
 insert into storage.buckets(id,name,public) values('photos','photos',true) on conflict (id) do nothing;
-insert into products(title,price_cents,category,subcategory,description,seller_id,city,attrs) values
- ('Handwoven buri basket',45000,'Crafts & Handmade','Woven & Baskets','Sturdy market basket, woven in Iloilo.','seed','Iloilo City','{"color":"Natural","size":"Medium"}'),
- ('Dried mango, 500g',32000,'Food & Drinks','Snacks','No added sugar. Packed weekly.','seed','Cebu City','{"size":"500g"}');
+-- Private bucket for payment receipts (never public; the owner views them through short-lived links)
+insert into storage.buckets(id,name,public) values('proofs','proofs',false) on conflict (id) do nothing;
