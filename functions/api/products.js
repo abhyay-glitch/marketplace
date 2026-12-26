@@ -3,11 +3,20 @@ import { CATALOG, CONDITIONS } from "../_catalog.js";
 import { moderateText } from "../_moderate.js";
 import { sb, json, user, isAdmin } from "../_lib.js";
 const COLS = "id,title,price_cents,category,subcategory,description,image_key,images,attrs,country,city,currency";
-export async function onRequestGet({ request, env }) {
-  const uid = request.headers.get("Authorization") ? await user(request, env) : null;
-  const admin = uid && (await isAdmin(env, uid));
-  const { data, error } = await sb(env).from("products").select(COLS).order("created_at", { ascending: false }).limit(200);
-  return error ? json({ error: "Could not load listings" + (admin ? ": " + error.message : "") }, 500) : json(data);
+export async function onRequestGet({ request, env, waitUntil }) {
+  const url = new URL(request.url), cache = caches.default, key = new Request(url.origin + "/api/products");
+  if (!url.searchParams.get("fresh")) { const hit = await cache.match(key); if (hit) return hit; }
+  const s = sb(env);
+  const [{ data, error }, { data: rv }] = await Promise.all([
+    s.from("products").select(COLS).order("created_at", { ascending: false }).limit(200),
+    s.from("reviews").select("product_id,rating").limit(5000)]);
+  if (error) return json({ error: "Could not load listings: " + error.message }, 500);
+  const agg = {};
+  for (const r of rv || []) { const a = (agg[r.product_id] ||= { n: 0, t: 0 }); a.n++; a.t += r.rating; }
+  const out = data.map((p) => ({ ...p, reviews: agg[p.id]?.n || 0, rating: agg[p.id] ? Math.round((agg[p.id].t / agg[p.id].n) * 10) / 10 : 0 }));
+  const res = json(out, 200, { "Cache-Control": "public, max-age=20" });
+  waitUntil?.(cache.put(key, res.clone()));
+  return res;
 }
 export async function onRequestPost({ request, env }) {
   const uid = await user(request, env);
