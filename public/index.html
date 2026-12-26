@@ -1,63 +1,79 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plaza – buy and sell local</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marketplace Plaza | Shop local, buy directly</title>
+<meta name="description" content="Shop one-of-a-kind local products. Chat with the seller, pay by GCash or bank transfer, and track every order.">
+<link rel="canonical" href="/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Marketplace Plaza"><meta property="og:title" content="Marketplace Plaza | Shop local, buy directly">
+<meta property="og:description" content="Shop one-of-a-kind local products. Chat with the seller, pay your way, and track every order.">
+<meta property="og:url" content="/"><meta property="og:image" content="/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="/og-image.png">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#5E1A2E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="shortcut icon" href="favicon.ico">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#5E1A2E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/style.css?v=8">
 </head><body>
-<header class="top">
-  <a class="logo" href="/">Plaza</a>
-  <input id="q" type="search" placeholder="Search listings" aria-label="Search listings">
-  <nav>
-    <button id="sellBtn" class="ghost" hidden>Add listing</button>
-    <button id="adminBtn" class="ghost" hidden>Admin</button>
-    <button id="ordersBtn" class="ghost" hidden>My orders</button>
-    <button id="msgBtn" class="ghost" hidden>Messages</button>
-    <button id="authBtn" class="ghost">Sign in</button>
-    <button id="cartBtn" class="cart">Cart (<span id="cartCount">0</span>)</button>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="topin">
+  <a class="logo" href="#/" aria-label="Marketplace Plaza home"><img src="/logo-full.svg" alt="Marketplace Plaza" width="134" height="38"></a>
+  <input id="q" type="search" placeholder="Search products" aria-label="Search products" enterkeyhint="search">
+  <nav class="nav" aria-label="Main">
+    <a class="nl" href="#/orders" data-auth hidden>Orders</a>
+    <a class="nl" href="#/messages" data-auth hidden>Messages<b class="mdot" hidden></b></a>
+    <a class="nl" href="#/sell" data-admin hidden>Add listing</a>
+    <a class="nl" href="#/admin" data-admin hidden>Admin</a>
+    <a class="nl" href="#/cart">Cart<b id="cartCount" class="cnt">0</b></a>
+    <button id="authBtn" class="ghost" type="button">Sign in</button>
   </nav>
-</header>
-<section class="hero">
-  <h1>Made nearby. Bought directly.</h1>
-  <p>Browse listings from local sellers, or post your own in a minute.</p>
-  <div id="cats" class="cats" role="group" aria-label="Categories"></div>
-  <div id="subs" class="cats" role="group" aria-label="Sub-categories"></div>
-  <select id="countryFilter" aria-label="Country"></select>
+</div></header>
+<div id="topbar" class="bar" hidden><div class="barin"><button id="back" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="barTitle"></h2></div></div>
+<noscript><p style="padding:1rem">Marketplace Plaza needs JavaScript. Please enable it.</p></noscript>
+<main id="main">
+<section id="v-home" class="view">
+  <div class="hero"><div class="hcopy"><p class="eyebrow">Local finds, delivered worldwide</p><h1>Made nearby.<br>Bought directly.</h1>
+    <p class="sub">One-of-a-kind products from a trusted local seller. Chat with the seller, pay your way, and follow every order.</p>
+    <div class="hcta"><button class="cta" type="button" data-scroll="grid">Shop now</button><a class="ghost" href="#/messages">Ask the seller</a></div></div>
+    <div class="hart" aria-hidden="true"><i></i><i></i><i></i></div></div>
+  <div class="filters"><div id="cats" class="chips" role="group" aria-label="Categories"></div><div id="subs" class="chips sub" role="group" aria-label="Sub-categories"></div>
+    <div class="frow"><select id="countryFilter" aria-label="Country"></select><span id="count" class="note"></span></div></div>
+  <div id="grid" class="grid" aria-live="polite"></div><p id="empty" class="empty" hidden>No items match. Try another search or category.</p>
+  <section class="why"><h2>Shop with confidence</h2><div class="whyg">
+    <div><b>Talk to the seller</b><p>Ask about size, color or delivery in a private chat before you buy.</p></div>
+    <div><b>Pay your way</b><p>Pay by GCash or bank transfer. Your payment details are shown only to you.</p></div>
+    <div><b>Real reviews</b><p>Only buyers with a confirmed payment can rate the item, the seller and the delivery.</p></div>
+    <div><b>Safe and private</b><p>Encrypted connection, protected accounts, and your data is never sold.</p></div></div></section>
 </section>
-<main><div id="grid" class="grid"></div><p id="empty" hidden>No listings match. Try another search or category.</p></main>
-
-<dialog id="cartDlg"><h2>Your cart</h2><div id="cartItems"></div>
-  <p class="total">Total <strong id="cartTotal">₱0</strong></p>
-  <div class="row"><button class="ghost dark" data-close>Keep shopping</button><button id="checkout" class="cta">Place order</button></div></dialog>
-
-<dialog id="sellDlg"><h2>New listing</h2>
-  <label>Title<input id="sTitle" maxlength="80"></label>
+<section id="v-product" class="view" hidden></section>
+<section id="v-cart" class="view" hidden></section>
+<section id="v-orders" class="view" hidden></section>
+<section id="v-messages" class="view" hidden></section>
+<section id="v-account" class="view" hidden></section>
+<section id="v-admin" class="view" hidden></section>
+<section id="v-sell" class="view" hidden><div class="formcard"><h2>New listing</h2>
+  <label>Title<input id="sTitle" maxlength="80" autocomplete="off"></label>
   <div class="g2"><label>Category<select id="sCat"></select></label><label>Sub-category<select id="sSub"></select></label></div>
   <div class="g2"><label>Selling from<select id="sCountry"></select></label><label>City (optional)<input id="sCity" maxlength="60"></label></div>
-  <label>Price (<span id="sCur">PHP</span>)<input id="sPrice" type="number" min="0.01" step="any"></label>
+  <label>Price (<span id="sCur">PHP</span>)<input id="sPrice" type="number" min="0.01" step="any" inputmode="decimal"></label>
   <div id="sAttrs" class="g2"></div>
-  <label>Description<textarea id="sDesc" rows="2" maxlength="400"></textarea></label>
+  <label>Description<textarea id="sDesc" rows="3" maxlength="400"></textarea></label>
   <label>Photos <span id="picCount" class="note">0/10</span><input id="sImgs" type="file" accept="image/*" multiple></label>
   <div id="sThumbs" class="thumbs"></div>
   <p id="sErr" class="msg err" role="alert"></p>
   <p class="note">Listings are checked automatically: no bad language, contact details, links or restricted items.</p>
-  <div class="row sticky"><button class="ghost dark" data-close type="button">Cancel</button><button id="sSave" class="cta" type="button">Publish listing</button></div></dialog>
-<dialog id="detailDlg"><div id="detailBody"></div></dialog>
-<dialog id="adminDlg"><h2>Admin</h2><div id="adminBody"></div><div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
-<footer class="foot"><button id="rulesBtn" class="ghost dark">Privacy and listing rules</button></footer>
-<dialog id="rulesDlg"><h2>Privacy and listing rules</h2>
-<p><strong>What we collect.</strong> Sign-in is handled by Supabase. We keep your email, and your orders, only to send confirmations and process your purchase. We do not sell your data.</p>
-<p><strong>Who lists items.</strong> Only the store owner adds products. Every listing and photo is also checked automatically for safety.</p>
-<p><strong>Payments.</strong> After you place an order, the payment details (GCash or bank) are shown only to you, inside Plaza and in your confirmation email. Pay only to those details. The store never asks for your OTP, MPIN or password.</p>
-<p><strong>Worldwide.</strong> You can order from anywhere. Each item shows its price in its own currency.</p>
-<div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
-<dialog id="authDlg" aria-labelledby="authTitle">
+  <div class="row"><a class="ghost dark" href="#/">Cancel</a><button id="sSave" class="cta" type="button">Publish listing</button></div></div></section>
+</main>
+<footer class="foot"><div class="footin"><a class="logo sm" href="#/" aria-label="Marketplace Plaza home"><img src="/logo-full.svg" alt="Marketplace Plaza" width="113" height="32" loading="lazy"></a>
+  <p>Built on modern, secure web technology: Cloudflare, Supabase and an installable app experience.</p>
+  <nav aria-label="Footer"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/returns.html">Returns and refunds</a><button type="button" class="link" data-fb>Send feedback</button><button type="button" class="link" id="rulesBtn">Listing rules</button></nav></div></footer>
+<nav class="tabbar" aria-label="Mobile">
+  <a href="#/" data-r="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#/messages" data-r="messages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>Messages<b class="mdot" hidden></b></a>
+  <a href="#/cart" data-r="cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.5 10h10l2-7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Cart<b id="cartCount2" class="cnt" hidden>0</b></a>
+  <a href="#/account" data-r="account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</a>
+</nav>
+<dialog id="authDlg" aria-labelledby="authTitle"><button class="x" data-close type="button" aria-label="Close">×</button>
 <h2 id="authTitle">Welcome back</h2>
 <div class="tabs" role="tablist"><button id="tabIn" role="tab" aria-selected="true" type="button">Sign in</button><button id="tabUp" role="tab" aria-selected="false" type="button">Create account</button></div>
 <form id="inForm" novalidate>
@@ -71,24 +87,33 @@
  <label>Password<span class="pw"><input id="uPass" type="password" autocomplete="new-password"><button type="button" class="link" data-show="uPass">Show</button></span></label>
  <ul class="req"><li id="r-len">At least 8 characters</li><li id="r-let">At least one letter</li><li id="r-num">At least one number</li></ul>
  <label>Confirm password<span class="pw"><input id="uPass2" type="password" autocomplete="new-password"><button type="button" class="link" data-show="uPass2">Show</button></span></label>
- <label class="check"><input id="uAgree" type="checkbox"> I agree to the <button type="button" class="link" id="rulesLink">Privacy and listing rules</button></label>
+ <label class="check"><input id="uAgree" type="checkbox"> I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></label>
  <div class="row"><button id="uGo" class="cta" type="submit">Create account</button></div>
 </form>
 <p id="authMsg" class="msg" role="alert"></p>
 <p class="note"><button id="aResend" class="link" type="button">Resend confirmation email</button></p>
 <div class="row"><button class="ghost dark" data-close type="button">Close</button></div>
 </dialog>
-<dialog id="resetDlg"><h2>Set a new password</h2>
+<dialog id="resetDlg"><button class="x" data-close type="button" aria-label="Close">×</button><h2>Set a new password</h2>
 <label>New password<input id="rPass" type="password" autocomplete="new-password" minlength="8"></label>
 <label>Confirm new password<input id="rPass2" type="password" autocomplete="new-password" minlength="8"></label>
 <p id="resetMsg" class="note" role="alert"></p>
 <div class="row"><button id="rSave" class="cta">Save password</button></div></dialog>
-<dialog id="payDlg"><div id="payBody"></div></dialog>
-<dialog id="ordersDlg"><h2>My orders</h2><div id="ordersBody"></div><div class="row"><button class="ghost dark" data-close type="button">Close</button></div></dialog>
-<dialog id="msgDlg"><h2>Messages</h2><div id="mList" class="msgs"></div>
-  <label>Write to the store<textarea id="mText" rows="2" maxlength="1000"></textarea></label>
-  <p id="mErr" class="msg err" role="alert"></p>
-  <div class="row"><button class="ghost dark" data-close type="button">Close</button><button id="mSend" class="cta" type="button">Send</button></div></dialog>
-<div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script><script src="config.js"></script><script src="countries.js"></script><script src="catalog.js"></script><script src="app.js"></script>
+<dialog id="payDlg"><button class="x" data-close type="button" aria-label="Close">×</button><div id="payBody"></div></dialog>
+<dialog id="reviewDlg"><button class="x" data-close type="button" aria-label="Close">×</button><h2>Rate your purchase</h2><p id="rvTitle" class="note"></p><div id="rvPicks"></div>
+  <label>Your review (optional)<textarea id="rvText" rows="3" maxlength="600" placeholder="How was the item, the packaging and the delivery?"></textarea></label>
+  <p id="rvErr" class="msg err" role="alert"></p><div class="row"><button class="ghost dark" data-close type="button">Cancel</button><button id="rvSend" class="cta" type="button">Submit review</button></div></dialog>
+<dialog id="fbDlg"><button class="x" data-close type="button" aria-label="Close">×</button><h2>Send feedback</h2><p class="note">Tell us what works and what can be better. Anyone can send feedback.</p>
+  <div id="fbStars" class="pick"></div><label>Your feedback<textarea id="fbText" rows="4" maxlength="1000"></textarea></label>
+  <label>Email (optional, if you want a reply)<input id="fbEmail" type="email" autocomplete="email"></label>
+  <p id="fbErr" class="msg err" role="alert"></p><div class="row"><button class="ghost dark" data-close type="button">Cancel</button><button id="fbSend" class="cta" type="button">Send</button></div></dialog>
+<dialog id="rulesDlg"><button class="x" data-close type="button" aria-label="Close">×</button><h2>Privacy and listing rules</h2>
+<p><strong>What we collect.</strong> Sign-in is handled by Supabase. We keep your email, and your orders, only to send confirmations and process your purchase. We do not sell your data.</p>
+<p><strong>Who lists items.</strong> Only the store owner adds products. Every listing and photo is also checked automatically for safety.</p>
+<p><strong>Payments.</strong> After you place an order, the payment details (GCash or bank) are shown only to you, inside Marketplace Plaza and in your confirmation email. Pay only to those details. The store never asks for your OTP, MPIN or password.</p>
+<p><strong>Worldwide.</strong> You can order from anywhere. Each item shows its price in its own currency.</p>
+<div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script src="/config.js"></script><script src="/countries.js"></script><script src="/catalog.js"></script><script src="/app.js?v=8"></script>
 </body></html>
