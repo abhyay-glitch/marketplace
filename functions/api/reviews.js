@@ -31,7 +31,10 @@ export async function onRequestPost({ request, env }) {
   const comment = String(b.comment || "").trim().slice(0, 600);
   if (comment) { const m = moderateMessage(comment); if (!m.ok) return json({ error: m.reason }, 422); }
   const me = await who(env, uid), p = (me.name || "").trim().split(/\s+/), name = p[0] ? p[0] + (p[1] ? " " + p[1][0] + "." : "") : "Customer";
-  const { error } = await s.from("reviews").insert({ order_id: o.id, product_id: pid, buyer_id: uid, buyer_name: name, rating, quality: n5(b.quality), communication: n5(b.communication), delivery: n5(b.delivery), recommend: typeof b.recommend === "boolean" ? b.recommend : null, comment });
+  const { data: pr } = await s.from("products").select("seller_id").eq("id", pid).maybeSingle();
+  const row = { order_id: o.id, product_id: pid, buyer_id: uid, buyer_name: name, rating, quality: n5(b.quality), communication: n5(b.communication), delivery: n5(b.delivery), recommend: typeof b.recommend === "boolean" ? b.recommend : null, comment };
+  let { error } = await s.from("reviews").insert({ ...row, seller_id: pr?.seller_id || null });
+  if (error && /column|schema cache|PGRST20|42703/i.test(`${error.code} ${error.message}`)) ({ error } = await s.from("reviews").insert(row));
   if (error) return json({ error: error.code === "23505" ? "You already reviewed this item. Thank you!" : "Could not save your review" }, error.code === "23505" ? 409 : 500);
   return json({ ok: true }, 201);
 }
