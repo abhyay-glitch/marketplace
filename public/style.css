@@ -156,3 +156,29 @@ dialog{border-radius:14px;box-shadow:0 20px 50px #2a0d1540}
 .formblock{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-top:1rem;box-shadow:var(--shadow)}.formblock label:last-child{margin-bottom:0}
 .lnav{display:flex;gap:1rem;flex-wrap:wrap;margin:0 0 1rem}.lnav a{color:var(--burgundy);font-weight:500}.tpl{background:#fff7d6;border:1px solid #e3d27a;border-radius:var(--radius);padding:.7rem 1rem;font-size:.9rem}
 .legal h2{font-size:1.5rem;margin:1.6rem 0 .3rem}.legal li{margin:.2rem 0}
+/* ---- glass navigation + motion ---- */
+.top,.bar{background:rgba(253,243,244,.72);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:box-shadow .25s}
+body.scrolled .top{box-shadow:0 8px 28px #2a0d1517}
+.tabbar{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-top:1px solid #5E1A2E22}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top,.bar{background:var(--paper)}.tabbar{background:#fff}}
+dialog::backdrop{background:#2a0d1566;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade .2s}
+.nl{transition:background .2s}.nl::after{content:"";position:absolute;left:.8rem;right:.8rem;bottom:.2rem;height:2px;border-radius:2px;background:var(--burgundy);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.nl:hover::after,.nl.on::after{transform:scaleX(1)}
+.nl.sellbtn{background:var(--lime);border:1px solid var(--burgundy);font-weight:700;color:var(--ink);transition:transform .15s,background .2s,color .2s}.nl.sellbtn::after{display:none}.nl.sellbtn:hover{background:var(--burgundy);color:var(--lime)}
+.tabbar a svg{transition:transform .28s cubic-bezier(.3,1.5,.5,1)}.tabbar a.on svg{transform:translateY(-2px) scale(1.14)}
+.tabbar a::before{content:"";position:absolute;top:5px;width:54px;height:30px;border-radius:15px;background:#5E1A2E15;opacity:0;transform:scale(.6);transition:opacity .2s,transform .28s cubic-bezier(.3,1.5,.5,1)}.tabbar a.on::before{opacity:1;transform:scale(1)}
+.tabbar a.selltab{color:var(--burgundy);font-weight:700}.tabbar a.selltab::before{display:none}
+.selltab .plus{display:grid;place-items:center;width:48px;height:48px;margin-top:-20px;border-radius:50%;background:var(--lime);border:2px solid var(--burgundy);font-size:1.8rem;line-height:1;color:var(--burgundy);box-shadow:0 8px 18px #5E1A2E45;transition:transform .2s}.selltab:active .plus{transform:scale(.9)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes fade{from{opacity:0}}@keyframes sheet{from{opacity:0;transform:translateY(22px) scale(.98)}}@keyframes bump{40%{transform:scale(1.55)}}@keyframes float{50%{transform:translateY(-10px)}}
+.grid .card{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+dialog[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}.cnt.bump{animation:bump .35s}
+.hart i{animation:float 7s ease-in-out infinite}.hart i:nth-child(2){animation-delay:-2.5s}.hart i:nth-child(3){animation-delay:-5s}
+.cta,.ghost,.card button,.chips button,.menu a{transition:transform .15s,box-shadow .2s,background .2s,color .2s}.cta:hover{transform:translateY(-1px);box-shadow:0 8px 18px #5E1A2E30}.cta:active,.ghost:active{transform:scale(.97)}
+@media(max-width:720px){@keyframes sheetm{from{transform:translateY(100%)}}dialog[open]{animation:sheetm .3s cubic-bezier(.2,.8,.2,1)}.tabbar{padding-top:2px}}
+/* ---- shops and listings ---- */
+.shophead{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1rem 0}.shophead .grow{flex:1;min-width:180px}.shophead h1{font:400 2rem "Instrument Serif",serif;margin:0;color:var(--burgundy)}
+.li{align-items:center}.lthumb{flex:none;width:54px;height:54px;border-radius:10px;background:var(--blush) center/cover}.lt{flex:1;min-width:0}.lt a{text-decoration:none;color:var(--burgundy)}
+.acts{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:flex-end;max-width:46%}.acts2{text-align:right;flex:none}.link.danger{color:#a3122e}
+.badge{margin-left:.2rem;padding:.1rem .6rem}.badge.active{background:#e5f4c0;color:#2d6a1f}.badge.sold{background:#e8dfe0;color:#5a3a42}.badge.hidden{background:#f4d4d8;color:#8a1530}
+.adminbody .formcard{margin:0 auto}.formcard h3{margin:1rem 0 0;color:var(--burgundy)}.row.split{margin-top:.2rem;margin-bottom:.6rem}
+@media(max-width:720px){.acts{max-width:60%}}

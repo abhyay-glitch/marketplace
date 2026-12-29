@@ -13,7 +13,7 @@
 <link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=8">
+<link rel="stylesheet" href="/style.css?v=9">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="topin">
@@ -22,7 +22,8 @@
   <nav class="nav" aria-label="Main">
     <a class="nl" href="#/orders" data-auth hidden>Orders</a>
     <a class="nl" href="#/messages" data-auth hidden>Messages<b class="mdot" hidden></b></a>
-    <a class="nl" href="#/sell" data-admin hidden>Add listing</a>
+    <a class="nl" href="#/shop" data-auth hidden>My shop</a>
+    <a class="nl sellbtn" href="#/sell">Sell</a>
     <a class="nl" href="#/admin" data-admin hidden>Admin</a>
     <a class="nl" href="#/cart">Cart<b id="cartCount" class="cnt">0</b></a>
     <button id="authBtn" class="ghost" type="button">Sign in</button>
@@ -47,7 +48,9 @@
 </section>
 <section id="v-product" class="view" hidden></section>
 <section id="v-cart" class="view" hidden></section>
+<section id="v-store" class="view" hidden></section>
 <section id="v-orders" class="view" hidden></section>
+<section id="v-shop" class="view" hidden></section>
 <section id="v-messages" class="view" hidden></section>
 <section id="v-account" class="view" hidden></section>
 <section id="v-admin" class="view" hidden></section>
@@ -70,6 +73,7 @@
 <nav class="tabbar" aria-label="Mobile">
   <a href="#/" data-r="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="#/messages" data-r="messages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>Messages<b class="mdot" hidden></b></a>
+  <a href="#/sell" data-r="sell" class="selltab"><span class="plus" aria-hidden="true">+</span>Sell</a>
   <a href="#/cart" data-r="cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.5 10h10l2-7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Cart<b id="cartCount2" class="cnt" hidden>0</b></a>
   <a href="#/account" data-r="account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</a>
 </nav>
@@ -99,6 +103,10 @@
 <label>Confirm new password<input id="rPass2" type="password" autocomplete="new-password" minlength="8"></label>
 <p id="resetMsg" class="note" role="alert"></p>
 <div class="row"><button id="rSave" class="cta">Save password</button></div></dialog>
+<dialog id="editDlg"><button class="x" data-close type="button" aria-label="Close">×</button><h2>Edit listing</h2>
+  <label>Title<input id="edTitle" maxlength="80"></label><label>Price (<span id="edCur">PHP</span>)<input id="edPrice" type="number" min="0.01" step="any" inputmode="decimal"></label>
+  <label>Description<textarea id="edDesc" rows="3" maxlength="400"></textarea></label><p id="edErr" class="msg err" role="alert"></p>
+  <div class="row"><button class="ghost dark" data-close type="button">Cancel</button><button id="edSave" class="cta" type="button">Save changes</button></div></dialog>
 <dialog id="payDlg"><button class="x" data-close type="button" aria-label="Close">×</button><div id="payBody"></div></dialog>
 <dialog id="reviewDlg"><button class="x" data-close type="button" aria-label="Close">×</button><h2>Rate your purchase</h2><p id="rvTitle" class="note"></p><div id="rvPicks"></div>
   <label>Your review (optional)<textarea id="rvText" rows="3" maxlength="600" placeholder="How was the item, the packaging and the delivery?"></textarea></label>
@@ -115,5 +123,5 @@
 <div class="row"><button class="ghost dark" data-close>Close</button></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
-<script src="/config.js"></script><script src="/countries.js"></script><script src="/catalog.js"></script><script src="/app.js?v=8"></script>
+<script src="/config.js"></script><script src="/countries.js"></script><script src="/catalog.js"></script><script src="/app.js?v=9"></script>
 </body></html>

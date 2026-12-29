@@ -1,5 +1,5 @@
 // Tiny service worker: lets the site load faster on repeat visits and work as an installable app.
-const V = "plaza-v8";
+const V = "plaza-v9";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
