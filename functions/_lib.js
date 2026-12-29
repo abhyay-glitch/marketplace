@@ -24,11 +24,18 @@ async function getUserObj(env, uid) {
   if (data?.user) USERS.set(uid, data.user);
   return data?.user;
 }
+const ADM = new Map();
 export async function isAdmin(env, uid) {
-  const list = (env.ADMIN_EMAILS || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
-  if (!uid || !list.length) return false;
+  if (!uid) return false;
   const u = await getUserObj(env, uid);
-  return !!u?.email && !!u.email_confirmed_at && list.includes(u.email.toLowerCase());
+  if (!u?.email || !u.email_confirmed_at) return false;
+  const email = u.email.toLowerCase();
+  if ((env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).includes(email)) return true;
+  const c = ADM.get(email);
+  if (c && c.exp > Date.now()) return c.v;
+  const { data } = await sb(env).from("admins").select("email").eq("email", email).maybeSingle();
+  ADM.set(email, { v: !!data, exp: Date.now() + 60_000 });
+  return !!data;
 }
 export async function who(env, uid) {
   const u = await getUserObj(env, uid);
