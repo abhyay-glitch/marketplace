@@ -43,7 +43,7 @@ Delete the test listings, orders and messages afterwards (Supabase > Table Edito
 3. Test: place an order with a Gmail account and check the inbox AND spam.
 
 ### 4. Final Cloudflare settings checklist
-Secrets: SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY, MAIL_FROM, ADMIN_EMAILS, and your payment secrets (PAY_GCASH_NAME, PAY_GCASH_NUMBER, PAY_BANK_NAME, PAY_BANK_ACCOUNT_NAME, PAY_BANK_ACCOUNT_NUMBER, and optionally PAY_MAYA_NAME and PAY_MAYA_NUMBER). Binding: Workers AI named AI. Never put keys in GitHub.
+Secrets: SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY, MAIL_FROM, optionally ADMIN_EMAILS (you can use the admins table instead), and optionally your fallback payment secrets (PAY_GCASH_NAME, PAY_GCASH_NUMBER, PAY_BANK_NAME, PAY_BANK_ACCOUNT_NAME, PAY_BANK_ACCOUNT_NUMBER, and optionally PAY_MAYA_NAME and PAY_MAYA_NUMBER). Binding: Workers AI named AI. Never put keys in GitHub.
 Turn on free Web Analytics (Cloudflare > Analytics & Logs > Web Analytics) to see visitors without tracking them.
 
 ### 5. Content that builds trust

@@ -19,3 +19,6 @@ Secrets: PAY_GCASH_NAME, PAY_GCASH_NUMBER, PAY_MAYA_NAME, PAY_MAYA_NUMBER, PAY_B
 
 ## Search engines
 Every product has a real page at /p/ID with its own title, description, photo and structured data. /sitemap.xml and /robots.txt are generated automatically. Legal pages: privacy.html, terms.html, returns.html (templates: fill in the [brackets]).
+
+## Selling and buying (v2)
+Anyone with an account can open a shop (My shop > Shop profile), add listings, manage them (edit, mark sold, hide, delete) and handle their sales. Each order belongs to one seller, so a cart with items from several sellers becomes one order per seller, each paid directly to that seller. Chats are private between a buyer and a seller. The admin (see `admins` table or ADMIN_EMAILS) can remove listings and reviews and suspend shops. Open Admin > Setup check any time something does not work.

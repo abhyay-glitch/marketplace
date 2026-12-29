@@ -43,6 +43,28 @@ update products set category='Home & Living' where category='Home';
 alter table orders add column if not exists delivery_method text not null default 'pickup';
 alter table orders add column if not exists delivery_note text not null default '';
 alter table orders add column if not exists proof_key text;
+-- v2: many sellers, per-seller orders and private chats, admins list
+create table if not exists sellers(
+  user_id text primary key, shop_name text not null, city text not null default '', country text not null default 'PH',
+  pay jsonb not null default '{}', suspended boolean not null default false,
+  created_at timestamptz default now(), updated_at timestamptz default now());
+create table if not exists admins(email text primary key, created_at timestamptz default now());
+create table if not exists upload_log(id bigint generated always as identity primary key, user_id text not null, created_at timestamptz default now());
+alter table products add column if not exists status text not null default 'active';
+alter table orders add column if not exists seller_id text;
+alter table messages add column if not exists buyer_id text;
+alter table messages add column if not exists seller_id text;
+alter table messages add column if not exists seller_name text;
+alter table reviews add column if not exists seller_id text;
+create index if not exists products_seller on products(seller_id);
+create index if not exists orders_seller on orders(seller_id, created_at desc);
+create index if not exists messages_buyer on messages(buyer_id);
+create index if not exists messages_seller on messages(seller_id);
+create index if not exists reviews_seller on reviews(seller_id);
+create index if not exists upload_user on upload_log(user_id, created_at);
+alter table sellers enable row level security;
+alter table admins enable row level security;
+alter table upload_log enable row level security;
 -- Speed
 create index if not exists products_created on products(created_at desc);
 create index if not exists orders_buyer on orders(buyer_id, created_at desc);
