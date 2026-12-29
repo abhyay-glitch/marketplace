@@ -10,6 +10,8 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   const s = sb(env);
   const { data: p } = await s.from("products").select("id,title,description,price_cents,currency,city,images,image_key,attrs,category,subcategory").eq("id", id).maybeSingle();
   if (!p) return new Response(shell.body, { status: 404, headers: HTML });
+  const { data: st } = await s.from("products").select("status").eq("id", id).maybeSingle(); // ignored if the column does not exist yet
+  if (st?.status === "hidden") return new Response(shell.body, { status: 404, headers: HTML });
   const { data: rv } = await s.from("reviews").select("rating").eq("product_id", id).limit(500);
   const d = minorDigits(p.currency), price = (p.price_cents / 10 ** d).toFixed(d), page = origin + "/p/" + id;
   const img = (p.images && p.images[0]) || p.image_key;
@@ -18,7 +20,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   const title = `${p.title} | Marketplace Plaza`, desc = `${p.title}, ${money}. ${p.description || ""} ${p.city || ""}`.replace(/\s+/g, " ").trim().slice(0, 155);
   const ld = { "@context": "https://schema.org", "@type": "Product", name: p.title, image: [image], description: (p.description || p.title).slice(0, 300), category: p.subcategory || p.category,
     ...(p.attrs?.brand ? { brand: { "@type": "Brand", name: p.attrs.brand } } : {}),
-    offers: { "@type": "Offer", url: page, priceCurrency: p.currency, price, availability: "https://schema.org/InStock", itemCondition: p.attrs?.condition && p.attrs.condition !== "New" ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition" } };
+    offers: { "@type": "Offer", url: page, priceCurrency: p.currency, price, availability: st?.status === "sold" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", itemCondition: p.attrs?.condition && p.attrs.condition !== "New" ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition" } };
   if (rv?.length) ld.aggregateRating = { "@type": "AggregateRating", ratingValue: (rv.reduce((a, r) => a + r.rating, 0) / rv.length).toFixed(1), reviewCount: rv.length };
   const content = (v) => ({ element(e) { e.setAttribute("content", v); } });
   const out = new HTMLRewriter()
